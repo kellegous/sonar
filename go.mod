@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	connectrpc.com/connect v1.21.1
 	github.com/BurntSushi/toml v1.6.0
-	github.com/kellegous/glue v0.40.0
+	github.com/kellegous/glue v0.40.1-0.20261212232900-bec93030d149
 	github.com/kellegous/poop v0.10.0
 	github.com/syndtr/goleveldb v1.0.0
 	go.uber.org/zap v1.28.0
@@ -17,6 +17,7 @@ require (
 require (
 	github.com/avast/retry-go/v4 v4.7.0 // indirect
 	github.com/beorn7/perks v1.0.1 // indirect
+	github.com/blang/semver/v4 v4.0.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/fatih/color v1.19.0 // indirect
 	github.com/golang/snappy v0.0.0-20180518054509-2e65f85255db // indirect
