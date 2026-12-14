@@ -6,8 +6,6 @@ import (
 	"hash/fnv"
 	"log"
 	"net"
-	"net/http"
-	"os"
 	"time"
 
 	"github.com/kellegous/glue/build"
@@ -58,18 +56,6 @@ func monitor(cfg *config.Config, s *store.Store) {
 
 		time.Sleep(cfg.SamplePeriod)
 	}
-}
-
-func getAssets(ctx context.Context, devMode *devmode.Flag) (http.Handler, error) {
-	if !devMode.IsEnabled() {
-		return ui.Assets()
-	}
-
-	return devmode.AssetsFromVite(
-		ctx,
-		devMode,
-		devmode.WithBuildSummary(build.ReadSummary()),
-		devmode.UseBun())
 }
 
 type Flags struct {
@@ -145,26 +131,20 @@ func main() {
 			zap.Error(err))
 	}
 
-	assets, err := getAssets(ctx, &flags.DevMode)
+	assets, err := flags.DevMode.GetAssets(
+		ctx,
+		cfg.Addr,
+		devmode.WithViteOptions(
+			devmode.WithBuildSummary(build.ReadSummary()),
+			devmode.UseBun(),
+		),
+	).OrElse(ui.Assets).Build()
 	if err != nil {
 		lg.Fatal("unable to load assets",
 			zap.Error(err))
 	}
 
 	go monitor(&cfg, s)
-
-	go func() {
-		ctx, done := context.WithTimeout(ctx, 30*time.Second)
-		defer done()
-		if err := flags.DevMode.ShowBannerWhenReady(
-			ctx,
-			os.Stdout,
-			cfg.Addr,
-		); err != nil {
-			lg.Fatal("unable to show banner",
-				zap.Error(err))
-		}
-	}()
 
 	if err := web.ListenAndServe(ctx, &cfg, s, assets); err != nil {
 		lg.Fatal("unable to serve web traffic",

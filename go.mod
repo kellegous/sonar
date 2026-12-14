@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	connectrpc.com/connect v1.21.1
 	github.com/BurntSushi/toml v1.6.0
-	github.com/kellegous/glue v0.40.1-0.20261212232900-bec93030d149
+	github.com/kellegous/glue v0.40.1-0.20261214004056-37659b3302de
 	github.com/kellegous/poop v0.10.0
 	github.com/syndtr/goleveldb v1.0.0
 	go.uber.org/zap v1.28.0
