@@ -1,17 +1,19 @@
 #!/bin/bash
 
-set -e -o pipefail
+set -euo pipefail
 
-MODULE=$(go list -m)
-
-# Ensure the protobufs are present before
-# running go mod tidy.
 make
 
-rm -f go.mod go.sum
-go mod init $MODULE
+go get go@latest toolchain@none
+go get -u -t ./...
+go get tool@latest
 go mod tidy
+
+go get -modfile=tools.mod go@latest toolchain@none
+go get -modfile=tools.mod tool@latest
 
 bun update
 
-make nuke ALL
+make nuke
+make ALL
+make validate

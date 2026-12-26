@@ -25,11 +25,11 @@ develop: bin/sonard
 test:
 	go test ./internal/...
 
-lint: bin/golangci-lint
-	bin/golangci-lint run
+lint:
+	go tool -modfile=tools.mod golangci-lint run
 
-fmt: bin/goimports
-	find . -type f -name '*.go' -exec bin/goimports -local $(GO_MOD) -w {} +
+fmt:
+	find . -type f -name '*.go' -exec go tool -modfile=tools.mod goimports -local $(GO_MOD) -w {} +
 
 validate: test lint fmt
 
@@ -42,11 +42,11 @@ nuke: clean
 bin/sonard: cmd/sonard/main.go $(BE_PROTOS) $(ASSETS) $(shell find internal -type f -name '*.go')
 	go build -o $@ ./cmd/sonard
 
-bin/protoc-gen-go:
-	GOBIN="$(CURDIR)/bin" go install google.golang.org/protobuf/cmd/protoc-gen-go@$(PROTOC_GEN_GO_VERSION)
+bin/protoc-gen-go: go.mod go.sum
+	go build -o $@ google.golang.org/protobuf/cmd/protoc-gen-go
 
-bin/protoc-gen-connect-go:
-	GOBIN="$(CURDIR)/bin" go install connectrpc.com/connect/cmd/protoc-gen-connect-go@$(PROTOC_GEN_CONNECT_GO_VERSION)
+bin/protoc-gen-connect-go: go.mod go.sum
+	go build -o $@ connectrpc.com/connect/cmd/protoc-gen-connect-go
 
 bin/protoc:
 	etc/download-protoc $(PROTOC_VERSION)
@@ -80,10 +80,3 @@ internal/ui/assets/index.html: node_modules/.build $(FE_PROTOS) $(shell find ui 
 node_modules/.build:
 	bun install
 	touch $@
-
-
-bin/golangci-lint:
-	GOBIN="$(CURDIR)/bin" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION)
-
-bin/goimports:
-	GOBIN="$(CURDIR)/bin" go install golang.org/x/tools/cmd/goimports@$(GOIMPORTS_VERSION)
