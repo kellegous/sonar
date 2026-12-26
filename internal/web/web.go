@@ -2,6 +2,7 @@ package web
 
 import (
 	"context"
+	"net"
 	"net/http"
 
 	"connectrpc.com/connect"
@@ -47,5 +48,12 @@ func ListenAndServe(
 
 	m.Handle("/", assets)
 
-	return http.ListenAndServe(cfg.Addr, metrics.ForHTTP(m))
+	httpServer := &http.Server{
+		Addr:    cfg.Addr,
+		Handler: metrics.ForHTTP(m),
+		BaseContext: func(net.Listener) context.Context {
+			return ctx
+		},
+	}
+	return httpServer.ListenAndServe()
 }

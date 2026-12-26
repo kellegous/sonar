@@ -5,16 +5,17 @@ import (
 	"flag"
 	"hash/fnv"
 	"log"
+	"log/slog"
 	"net"
+	"os"
 	"time"
 
 	"github.com/kellegous/glue/build"
 	"github.com/kellegous/glue/devmode"
 	"github.com/kellegous/glue/fn"
-	"github.com/kellegous/glue/logging"
-	zapsink "github.com/kellegous/glue/logging/yarder/zap"
+	slogging "github.com/kellegous/glue/logging/slog"
+	"github.com/kellegous/glue/logging/slog/yarder"
 	"github.com/kellegous/poop"
-	"go.uber.org/zap"
 
 	"github.com/kellegous/sonar/internal/config"
 	"github.com/kellegous/sonar/internal/ping"
@@ -61,7 +62,7 @@ func monitor(cfg *config.Config, s *store.Store) {
 type Flags struct {
 	ConfigFile string
 	DevMode    devmode.Flag
-	Logging    LoggingFlags
+	Logging    *slogging.Sinks
 }
 
 func (f *Flags) Register(fs *flag.FlagSet) {
@@ -76,59 +77,53 @@ func (f *Flags) Register(fs *flag.FlagSet) {
 		"dev-mode",
 		"Enable dev mode")
 
-	fs.Var(
-		&f.Logging.Level,
-		"logging.level",
-		"logging: the level to log at")
-	fs.Var(
-		&f.Logging.Outputs,
-		"logging.output",
-		"add the following output to the logging pipeline")
-}
-
-type LoggingFlags struct {
-	Level   logging.LevelFlag
-	Outputs logging.OutputPathsFlag
+	fs.Var(f.Logging, "log.to", "logging: add a logging sink.")
 }
 
 func main() {
-	if err := zapsink.Register(zapsink.WithApp("sonar")); err != nil {
-		poop.HitFan(err)
-	}
-	flags := Flags{
-		Logging: LoggingFlags{
-			Outputs: logging.NewOutputPathsFlag("stderr"),
-		},
-	}
+	os.Exit(run())
+}
+
+func run() int {
+	flags := Flags{Logging: slogging.NewSinks()}
 	flags.Register(flag.CommandLine)
 	flag.Parse()
 
-	lg := logging.MustSetup(
-		logging.WithLevel(flags.Logging.Level.Level()),
-		logging.WithOutputPaths(flags.Logging.Outputs.Paths()...),
-	)
-	defer fn.WithAbandon(lg.Sync)
+	sr := slogging.NewSinkRegistry()
+	if err := yarder.Register(sr, yarder.WithApp("sonar")); err != nil {
+		poop.HitFan(err)
+		return 1
+	}
 
-	ctx := logging.With(context.Background(), lg)
+	lg, syncLogs, err := slogging.Setup(flags.Logging.Get(), slogging.WithSinkRegistry(sr))
+	if err != nil {
+		poop.HitFan(err)
+		return 1
+	}
+	defer fn.WithAbandon(syncLogs)
+
+	ctx := slogging.With(context.Background(), lg)
 
 	var cfg config.Config
 	if err := cfg.ReadFile(flags.ConfigFile); err != nil {
-		lg.Fatal("unable to read config",
-			zap.Error(err),
-			zap.String("config", flags.ConfigFile))
+		lg.ErrorContext(ctx, "unable to read config",
+			slog.Any("error", err),
+			slog.String("config", flags.ConfigFile))
+		return 1
 	}
 
 	{ // log the build summary
 		bs := build.ReadSummary()
-		lg.Info("sonar started",
-			zap.String("sha", bs.SHA),
-			zap.String("name", bs.Name))
+		lg.InfoContext(ctx, "sonar started",
+			slog.String("sha", bs.SHA),
+			slog.String("name", bs.Name))
 	}
 
 	s, err := store.Open(cfg.DataPath)
 	if err != nil {
-		lg.Fatal("unable to open store",
-			zap.Error(err))
+		lg.ErrorContext(ctx, "unable to open store",
+			slog.Any("error", err))
+		return 1
 	}
 
 	assets, err := flags.DevMode.GetAssets(
@@ -140,14 +135,17 @@ func main() {
 		),
 	).OrElse(ui.Assets).Build()
 	if err != nil {
-		lg.Fatal("unable to load assets",
-			zap.Error(err))
+		lg.ErrorContext(ctx, "unable to load assets",
+			slog.Any("error", err))
+		return 1
 	}
 
 	go monitor(&cfg, s)
 
 	if err := web.ListenAndServe(ctx, &cfg, s, assets); err != nil {
-		lg.Fatal("unable to serve web traffic",
-			zap.Error(err))
+		lg.ErrorContext(ctx, "unable to serve web traffic",
+			slog.Any("error", err))
+		return 1
 	}
+	return 0
 }
