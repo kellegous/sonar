@@ -6,11 +6,11 @@ make
 
 go get go@latest toolchain@none
 go get -u -t ./...
-go get tool@latest
+go get -u tool
 go mod tidy
 
 go get -modfile=tools.mod go@latest toolchain@none
-go get -modfile=tools.mod tool@latest
+go get -modfile=tools.mod -u tool
 
 bun update
 
