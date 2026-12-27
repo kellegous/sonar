@@ -1,4 +1,4 @@
-include tools.mk
+PROTOC_VERSION := 36.2
 
 SHA = $(shell go run github.com/kellegous/glue/build/info --format="{{.SHA}}")
 BUILD_NAME = $(shell go run github.com/kellegous/glue/build/info --format="{{.Name}}")
