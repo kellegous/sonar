@@ -38,5 +38,6 @@ require (
 tool (
 	connectrpc.com/connect/cmd/protoc-gen-connect-go
 	github.com/kellegous/glue/tools/build-info
+	github.com/kellegous/glue/tools/download-protoc
 	google.golang.org/protobuf/cmd/protoc-gen-go
 )

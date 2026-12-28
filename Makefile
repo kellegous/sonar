@@ -49,7 +49,7 @@ bin/protoc-gen-connect-go: go.mod go.sum
 	go build -o $@ connectrpc.com/connect/cmd/protoc-gen-connect-go
 
 bin/protoc:
-	etc/download-protoc $(PROTOC_VERSION)
+	go tool download-protoc -version $(PROTOC_VERSION) -dest $(@D)
 
 %.pb.go: %.proto bin/protoc-gen-go bin/protoc
 	bin/protoc --proto_path=. \
