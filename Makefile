@@ -1,7 +1,7 @@
 PROTOC_VERSION := 36.2
 
-SHA = $(shell go run github.com/kellegous/glue/build/info --format="{{.SHA}}")
-BUILD_NAME = $(shell go run github.com/kellegous/glue/build/info --format="{{.Name}}")
+SHA = $(shell go tool build-info --format="{{.SHA}}")
+BUILD_NAME = $(shell go tool build-info --format="{{.Name}}")
 
 GO_MOD := $(shell go list -m)
 
