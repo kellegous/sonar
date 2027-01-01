@@ -5,8 +5,8 @@ go 1.27.5
 require (
 	connectrpc.com/connect v1.21.1
 	github.com/BurntSushi/toml v1.6.0
-	github.com/kellegous/glue v0.46.0
-	github.com/kellegous/poop v0.11.0
+	github.com/kellegous/glue v0.48.0
+	github.com/kellegous/poop v0.12.0
 	github.com/syndtr/goleveldb v1.0.0
 	golang.org/x/net v0.65.0
 	golang.org/x/sync v0.25.0
