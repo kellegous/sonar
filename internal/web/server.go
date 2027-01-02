@@ -213,7 +213,6 @@ func (s *server) GetStoreStats(
 	var count int64
 	g, _ := errgroup.WithContext(ctx)
 	for _, host := range s.cfg.Hosts {
-		host := host
 		g.Go(func() error {
 			var a, b time.Time
 			var c int64

@@ -26,7 +26,7 @@ test:
 	go test ./internal/...
 
 lint:
-	go tool -modfile=tools.mod golangci-lint run
+	go tool -modfile=tools.mod golangci-lint run ./cmd/... ./internal/...
 
 fmt:
 	find . -type f -name '*.go' -exec go tool -modfile=tools.mod goimports -local $(GO_MOD) -w {} +

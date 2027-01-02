@@ -13,7 +13,7 @@ import (
 	"github.com/kellegous/sonar/internal/store"
 )
 
-func writeJSON(w http.ResponseWriter, status int, data interface{}) {
+func writeJSON(w http.ResponseWriter, status int, data any) {
 	w.Header().Set("Content-Type", "application/json;charset=utf-8")
 	w.WriteHeader(status)
 	if err := json.NewEncoder(w).Encode(data); err != nil {
@@ -21,10 +21,10 @@ func writeJSON(w http.ResponseWriter, status int, data interface{}) {
 	}
 }
 
-func writeJSONOk(w http.ResponseWriter, data interface{}) {
+func writeJSONOk(w http.ResponseWriter, data any) {
 	r := struct {
-		Ok   bool        `json:"ok"`
-		Data interface{} `json:"data"`
+		Ok   bool `json:"ok"`
+		Data any  `json:"data"`
 	}{
 		true,
 		data,

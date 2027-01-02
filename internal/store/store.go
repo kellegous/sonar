@@ -97,7 +97,7 @@ func marshalResults(r []time.Duration) []byte {
 func unmarshalResults(b []byte) []time.Duration {
 	n := len(b) / 8
 	d := make([]time.Duration, n)
-	for i := 0; i < n; i++ {
+	for i := range n {
 		d[i] = time.Duration(
 			binary.BigEndian.Uint64(b[i*8 : (i+1)*8]))
 	}
@@ -169,7 +169,7 @@ func (s *Store) ForEach(
 
 	if fwd {
 		for it.Next() {
-			if err := disp(it, fn); err == ErrStop {
+			if err := disp(it, fn); err == ErrStop { //nolint:errorlint // Wrapped stop errors are returned to the caller.
 				return nil
 			} else if err != nil {
 				return err
@@ -177,14 +177,14 @@ func (s *Store) ForEach(
 		}
 	} else {
 		if it.Last() {
-			if err := disp(it, fn); err == ErrStop {
+			if err := disp(it, fn); err == ErrStop { //nolint:errorlint // Wrapped stop errors are returned to the caller.
 				return nil
 			} else if err != nil {
 				return err
 			}
 		}
 		for it.Prev() {
-			if err := disp(it, fn); err == ErrStop {
+			if err := disp(it, fn); err == ErrStop { //nolint:errorlint // Wrapped stop errors are returned to the caller.
 				return nil
 			} else if err != nil {
 				return err
